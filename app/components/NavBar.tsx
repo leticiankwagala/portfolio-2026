@@ -1,38 +1,59 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 
+const navLinks = [
+  { name: "Projects", href: "/projects" },
+  { name: "About", href: "/about" },
+  { name: "Contact", href: "/contact" },
+];
+
 export default function Navbar() {
+  const pathname = usePathname();
+
   return (
-    // 'fixed' keeps it at the top while you scroll
-    // 'inset-x-0' centers it horizontally
     <nav className="fixed top-6 inset-x-0 z-[100] flex justify-center px-4">
       <motion.div 
-        initial={{ y: -20, opacity: 0 }} // Start slightly higher and invisible
-        animate={{ y: 0, opacity: 1 }}   // Slide down and fade in
-        transition={{ duration: 0.5 }}   // Take 0.5 seconds
-        className="flex items-center gap-8 bg-white/10 dark:bg-black/20 backdrop-blur-md border border-white/20 px-8 py-3 rounded-full shadow-2xl"
+        initial={{ y: -20, opacity: 0 }} 
+        animate={{ y: 0, opacity: 1 }}   
+        className="flex items-center gap-4 bg-black/40 backdrop-blur-xl border border-white/10 px-4 py-2 rounded-full shadow-[0_8px_32px_0_rgba(0,0,0,0.8)]"
       >
-        {/* The Logo */}
-        <Link href="/" className="text-sm font-bold tracking-tighter hover:opacity-70 transition-opacity">
-          MY PORTFOLIO
+        {/* Logo Initials - Cleaner for a pill nav */}
+        <Link 
+          href="/" 
+          className="px-3 py-1 text-xs font-bold tracking-[0.2em] hover:opacity-70 transition-opacity uppercase border-r border-white/10 mr-2"
+        >
+          LN
         </Link>
 
-        {/* Separator Line */}
-        <div className="w-[1px] h-4 bg-white/20" />
-
         {/* Links */}
-        <ul className="flex items-center gap-6 text-sm font-medium">
-          <li>
-            <Link href="/projects" className="hover:text-blue-400 transition-colors">Projects</Link>
-          </li>
-          <li>
-            <Link href="/about" className="hover:text-blue-400 transition-colors">About</Link>
-          </li>
-          <li>
-            <Link href="/contact" className="hover:text-blue-400 transition-colors">Contact</Link>
-          </li>
+        <ul className="flex items-center gap-2 text-sm font-medium">
+          {navLinks.map((link) => {
+            const isActive = pathname === link.href;
+            return (
+              <li key={link.href} className="relative">
+                <Link 
+                  href={link.href} 
+                  className={`relative px-4 py-2 transition-colors duration-300 block ${
+                    isActive ? "text-white" : "text-white/50 hover:text-white"
+                  }`}
+                >
+                  {link.name}
+                  
+                  {/* The "Active" Indicator - Smooth sliding background */}
+                  {isActive && (
+                    <motion.div 
+                      layoutId="nav-pill"
+                      className="absolute inset-0 bg-white/10 rounded-full -z-10"
+                      transition={{ type: "spring", duration: 0.6 }}
+                    />
+                  )}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </motion.div>
     </nav>
